@@ -284,7 +284,7 @@ def select_rag_sources(hits, max_chars=2000):
         sources.append({
             "filename": hit.get("filename") or attrs.get("filename") or "bilinmeyen",
             "file_id": attrs.get("file_id") or hit.get("file_id"),
-            "score": hit.get("score"),
+            "score": round(hit["score"], 4) if type(hit.get("score")) in (int, float) else None,
             "text": excerpt,
             "truncated": len(excerpt) < len(text),
         })
