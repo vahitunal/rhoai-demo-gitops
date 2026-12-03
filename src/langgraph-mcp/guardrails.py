@@ -173,7 +173,7 @@ def pii_payload(value):
         for source in sources:
             item = dict(source)
             score = item.get("score")
-            if type(score) in (int, float) and -1 <= score <= 1:
+            if type(score) in (int, float):
                 item.pop("score", None)
             cleaned.append(item)
         return cleaned
