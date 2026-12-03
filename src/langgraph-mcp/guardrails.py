@@ -153,7 +153,7 @@ def guarded_agent(name):
                 result = await function(prompt)
                 # Check the whole response, including sources and MCP details.
                 await check_text(
-                    json.dumps(result, ensure_ascii=False), "output", "assistant"
+                    json.dumps(pii_payload(result), ensure_ascii=False), "output", "assistant"
                 )
                 span.set_outputs({
                     "guardrails_status": "success",
@@ -164,3 +164,22 @@ def guarded_agent(name):
                 return result
         return wrapped
     return decorate
+
+
+def pii_payload(value):
+    """Exclude only validated numeric retrieval scores from PII scanning."""
+    def clean_sources(sources):
+        cleaned = []
+        for source in sources:
+            item = dict(source)
+            score = item.get("score")
+            if type(score) in (int, float) and -1 <= score <= 1:
+                item.pop("score", None)
+            cleaned.append(item)
+        return cleaned
+
+    if isinstance(value, list):
+        return clean_sources(value)
+    if isinstance(value, dict) and isinstance(value.get("sources"), list):
+        return {**value, "sources": clean_sources(value["sources"])}
+    return value

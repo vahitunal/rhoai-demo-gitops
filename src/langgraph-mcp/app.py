@@ -39,7 +39,7 @@ SYSTEM_PROMPT = (
 
 import mlflow
 import mlflow.langchain
-from guardrails import check_text, guarded_agent
+from guardrails import check_text, guarded_agent, pii_payload
 
 mlflow.set_experiment(os.environ["MLFLOW_EXPERIMENT_NAME"])
 # Keep manual spans; automatic traces would capture unchecked model output.
@@ -317,7 +317,7 @@ async def retrieve_documents(state):
             hits = response.json().get("data", [])[:top_k]
         sources, truncated = select_rag_sources(hits)
         if sources:
-            await check_text(json.dumps(sources, ensure_ascii=False), "rag_context")
+            await check_text(json.dumps(pii_payload(sources), ensure_ascii=False), "rag_context")
         span.set_outputs({"source_count": len(sources), "context_truncated": truncated})
         return {
             "vector_store_id": store_id,
