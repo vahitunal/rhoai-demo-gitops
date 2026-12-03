@@ -4,7 +4,7 @@ kind: Kustomization
 configMapGenerator:
   - name: maas-cluster-settings
     literals:
-      - hostname=maas.apps.cluster-j8rsp.dyn.redhatworkshops.io
+      - hostname=maas.apps.cluster-zrb4f.dyn.redhatworkshops.io
       - base-url=https://maas.invalid/v1
 
 generatorOptions:
